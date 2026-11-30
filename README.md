@@ -28,6 +28,21 @@ assert not policy.permits('192.0.2.10')
 assert policy.evaluate('192.0.2.10').reason == 'explicit_deny'
 ```
 
+## Reuse a JSON policy in Python
+
+**Unreleased:** this API is available when installing the current source checkout, not the published v0.1.0 package. The library and CLI use the same parser. Applications can reuse a local policy without a subprocess:
+
+```python
+from pathlib import Path
+from scopeguard import ScopePolicy
+
+# ValueError or an I/O error must abort the operation, not allow the target.
+policy = ScopePolicy.from_json(Path("examples/policy.json").read_text(encoding="utf-8"))
+decision = policy.evaluate("192.0.2.1")
+```
+
+The [JSON Schema](examples/policy.schema.json) describes the file structure for editor validation. The library is authoritative for CIDR validity, duplicate keys, and address handling. A positive decision is a scope match only; it does not authorize a network connection.
+
 ## CLI example
 
 ```sh

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScopeGuard policy",
+  "description": "Structural validation only. ScopePolicy.from_json performs strict CIDR and duplicate-key validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "allow": {
+      "$ref": "#/$defs/rules"
+    },
+    "deny": {
+      "$ref": "#/$defs/rules"
+    }
+  },
+  "$defs": {
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "pattern": "^[^%/]+/[^%/]+$"
+      }
+    }
+  }
+}
