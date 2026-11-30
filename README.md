@@ -16,7 +16,7 @@ For development, clone this repository and install from the repository root:
 python -m pip install .
 ```
 
-Version 0.1.0 is an early-stage prototype. [GitHub release files and checksums](https://github.com/emrecoskunz/aegvanta-scopeguard/releases/tag/v0.1.0) are also available.
+Download versioned distributions and SHA-256 checksums from [GitHub releases](https://github.com/emrecoskunz/aegvanta-scopeguard/releases).
 
 ## Library example
 
@@ -30,14 +30,13 @@ assert policy.evaluate('192.0.2.10').reason == 'explicit_deny'
 
 ## Reuse a JSON policy in Python
 
-**Unreleased:** this API is available when installing the current source checkout, not the published v0.1.0 package. The library and CLI use the same parser. Applications can reuse a local policy without a subprocess:
+Version 0.2.0 adds `ScopePolicy.from_json` and the `scopeguard` command. Both use the same parser. Check your installed version with `python -m pip show aegvanta-scopeguard`. To evaluate a policy from your application:
 
 ```python
-from pathlib import Path
 from scopeguard import ScopePolicy
 
 # ValueError or an I/O error must abort the operation, not allow the target.
-policy = ScopePolicy.from_json(Path("examples/policy.json").read_text(encoding="utf-8"))
+policy = ScopePolicy.from_json('{"allow":["192.0.2.0/24"],"deny":["192.0.2.10/32"]}')
 decision = policy.evaluate("192.0.2.1")
 ```
 
@@ -45,8 +44,16 @@ The [JSON Schema](examples/policy.schema.json) describes the file structure for 
 
 ## CLI example
 
+Save this JSON as `policy.json` in your working directory:
+
+```json
+{"allow":["192.0.2.0/24"],"deny":["192.0.2.10/32"]}
+```
+
+Run the module with any supported version. Version 0.2.0 also provides the equivalent `scopeguard --policy policy.json 192.0.2.1` command.
+
 ```sh
-python -m scopeguard --policy examples/policy.json 192.0.2.1
+python -m scopeguard --policy policy.json 192.0.2.1
 ```
 
 The CLI prints a JSON decision and exits with code 0 (allowed), 1 (denied or invalid target), or 2 (invalid/missing policy or invalid CLI usage). Example addresses are reserved for documentation. Policies accept only allow and deny arrays of explicit CIDR strings; duplicate keys, invalid CIDRs and unsupported target forms are rejected.
