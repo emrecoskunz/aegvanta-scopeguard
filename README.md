@@ -2,13 +2,21 @@
 
 A small, dependency-free Python library and CLI for evaluating literal IP addresses against an explicit assessment scope. Intended for authorized defensive security tooling and offline policy checks. Deny rules take precedence; missing allow rules deny access. No network connections, DNS queries, scanning, or third-party runtime dependencies.
 
-## Install from source
+## Installation
+
+Requires Python 3.10+. The package is available on [PyPI](https://pypi.org/project/aegvanta-scopeguard/).
+
+```sh
+python -m pip install aegvanta-scopeguard
+```
+
+For development, clone this repository and install from the repository root:
 
 ```sh
 python -m pip install .
 ```
 
-Requires Python 3.10+. No package registry publication is claimed.
+Version 0.1.0 is an early-stage prototype. [GitHub release files and checksums](https://github.com/emrecoskunz/aegvanta-scopeguard/releases/tag/v0.1.0) are also available.
 
 ## Library example
 
