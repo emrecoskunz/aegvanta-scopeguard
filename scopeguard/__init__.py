@@ -63,7 +63,10 @@ class ScopePolicy:
         """
         if not isinstance(text, str):
             raise ValueError('Policy must be JSON text')
-        data = json.loads(text, object_pairs_hook=_unique_object)
+        try:
+            data = json.loads(text, object_pairs_hook=_unique_object)
+        except RecursionError as exc:
+            raise ValueError('Policy is nested too deeply') from exc
         if not isinstance(data, dict) or set(data) - {'allow', 'deny'}:
             raise ValueError('Policy must contain only allow/deny lists')
         if any(not isinstance(value, list) for value in data.values()):

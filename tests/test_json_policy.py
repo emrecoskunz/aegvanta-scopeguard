@@ -41,6 +41,11 @@ class JsonPolicyTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 ScopePolicy.from_json(text)
 
+    def test_excessive_nesting_is_invalid(self):
+        text = '[' * 10000 + '0' + ']' * 10000
+        with self.assertRaises(ValueError):
+            ScopePolicy.from_json(text)
+
     def test_constructor_rejects_mappings_and_non_iterables(self):
         for rules in ({'0.0.0.0/0': False}, None, 42, True, '0.0.0.0/0'):
             with self.subTest(rules=rules), self.assertRaises(ValueError):

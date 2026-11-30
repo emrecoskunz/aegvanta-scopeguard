@@ -5,7 +5,6 @@ from pathlib import Path
 from . import ScopePolicy
 
 
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Evaluate a literal IP against a local CIDR policy; no network access.')
     parser.add_argument('--policy', type=Path, required=True, help='JSON policy file with allow/deny lists')

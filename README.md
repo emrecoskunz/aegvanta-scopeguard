@@ -30,7 +30,7 @@ assert policy.evaluate('192.0.2.10').reason == 'explicit_deny'
 
 ## Reuse a JSON policy in Python
 
-The library and CLI use the same parser. Applications can reuse a local policy without a subprocess:
+**Unreleased:** this API is available when installing the current source checkout, not the published v0.1.0 package. The library and CLI use the same parser. Applications can reuse a local policy without a subprocess:
 
 ```python
 from pathlib import Path
