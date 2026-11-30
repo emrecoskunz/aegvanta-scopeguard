@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegvanta-scopeguard"
+version = "0.1.0"
+description = "Offline deny-by-default IP scope policy helper"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/emrecoskunz/aegvanta-scopeguard"
+Issues = "https://github.com/emrecoskunz/aegvanta-scopeguard/issues"
+
+[tool.setuptools.packages.find]
+include = ["scopeguard*"]
