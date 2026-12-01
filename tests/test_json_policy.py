@@ -11,6 +11,10 @@ class JsonPolicyTests(unittest.TestCase):
         data = json.loads(text)
         self.assertEqual(ScopePolicy.from_json(text), ScopePolicy(**data))
 
+    def test_optional_utf8_signature(self):
+        text = '{"allow":["192.0.2.0/24"],"deny":["192.0.2.10/32"]}'
+        self.assertEqual(ScopePolicy.from_json('\ufeff' + text), ScopePolicy.from_json(text))
+
     def test_dual_stack_and_deny_precedence(self):
         policy = ScopePolicy.from_json(
             '{"allow":["192.0.2.0/24","2001:db8::/32"],'
@@ -37,6 +41,8 @@ class JsonPolicyTests(unittest.TestCase):
             '{"allow":[],"unexpected":[]}', '{"allow":[true]}',
             '{"allow":[NaN]}', '{"allow":["192.0.2.1/24"]}',
             '{"allow":["::ffff:192.0.2.0/120"]}',
+            '\ufeff{"allow":[],"allow":["192.0.2.0/24"]}',
+            '\ufeff\ufeff{}', ' \ufeff{}',
         ):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 ScopePolicy.from_json(text)

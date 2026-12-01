@@ -40,6 +40,8 @@ policy = ScopePolicy.from_json('{"allow":["192.0.2.0/24"],"deny":["192.0.2.10/32
 decision = policy.evaluate("192.0.2.1")
 ```
 
+Save policy files as UTF-8. The parser in this source tree accepts the optional leading byte-order mark that Windows PowerShell 5.1 writes with `Set-Content -Encoding UTF8`.
+
 The [JSON Schema](examples/policy.schema.json) describes the file structure for editor validation. The library is authoritative for CIDR validity, duplicate keys, and address handling. A positive decision is a scope match only; it does not authorize a network connection.
 
 ## CLI example

@@ -56,7 +56,7 @@ class ScopePolicy:
 
     @classmethod
     def from_json(cls, text: str) -> 'ScopePolicy':
-        """Parse an untrusted local JSON policy using the same rules as the CLI.
+        """Parse an untrusted local JSON policy with an optional leading BOM.
 
         Raise ValueError for invalid input. Callers must stop on policy errors
         and must not substitute a permissive fallback.
@@ -64,7 +64,7 @@ class ScopePolicy:
         if not isinstance(text, str):
             raise ValueError('Policy must be JSON text')
         try:
-            data = json.loads(text, object_pairs_hook=_unique_object)
+            data = json.loads(text.removeprefix('\ufeff'), object_pairs_hook=_unique_object)
         except RecursionError as exc:
             raise ValueError('Policy is nested too deeply') from exc
         if not isinstance(data, dict) or set(data) - {'allow', 'deny'}:

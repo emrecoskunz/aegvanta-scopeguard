@@ -54,6 +54,13 @@ class CliTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertFalse(result['permitted'])
 
+    def test_utf8_policy_signature(self):
+        content = '\ufeff{"allow":["192.0.2.0/24"],"deny":["192.0.2.10/32"]}'
+        self.assertEqual(self.run_policy(content, '192.0.2.1'),
+                         (0, {'permitted': True, 'reason': 'explicit_allow'}))
+        self.assertEqual(self.run_policy(content, '192.0.2.10'),
+                         (1, {'permitted': False, 'reason': 'explicit_deny'}))
+
     def test_invalid_policy(self):
         for content in ('not JSON', '{"allow":[],"allow":["0.0.0.0/0"]}', '{"allow":"0.0.0.0/0"}', '{"unknown":[]}', '{"allow":["192.0.2.1/24"]}'):
             with self.subTest(content=content):
