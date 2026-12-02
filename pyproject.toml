@@ -19,4 +19,4 @@ Repository = "https://github.com/emrecoskunz/aegvanta-scopeguard"
 Issues = "https://github.com/emrecoskunz/aegvanta-scopeguard/issues"
 
 [tool.setuptools.packages.find]
-include = ["scopeguard*"]
+include = ["scopeguard", "scopeguard.*"]
