@@ -58,12 +58,64 @@ jobs:
           version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release exists; refusing to replace assets."
-            exit 0
-          fi
+          release_state=$(gh api graphql \
+            -f query='query($owner: String!, $name: String!, $tag: String!) {
+              repository(owner: $owner, name: $name) { release(tagName: $tag) { isDraft } }
+            }' \
+            -f owner="${GITHUB_REPOSITORY%%/*}" -f name="${GITHUB_REPOSITORY#*/}" \
+            -f tag="$tag" --jq '
+              if (.errors | length) > 0 or (.data.repository | type) != "object" then "unknown"
+              elif (.data.repository | has("release") | not) then "unknown"
+              elif .data.repository.release == null then "absent"
+              elif .data.repository.release.isDraft == true then "draft"
+              elif .data.repository.release.isDraft == false then "published"
+              else "unknown" end
+            ')
+          case "$release_state" in
+            published)
+              echo "Release exists; refusing to replace assets."
+              exit 0
+              ;;
+            absent) ;;
+            draft)
+              echo "An unpublished release draft exists. Review it before rerunning this job." >&2
+              exit 1
+              ;;
+            *)
+              echo "The release state could not be verified." >&2
+              exit 1
+              ;;
+          esac
           notes="$RUNNER_TEMP/scopeguard-release.md"
           python ci/release_notes.py "$version" > "$notes"
+
+          tag_ref="refs/tags/$tag"
+          tag_commit() {
+            local refs
+            refs=$(git ls-remote --exit-code --tags origin "$tag_ref" "$tag_ref^{}") || return "$?"
+            awk -v ref="$tag_ref" '
+              $2 == ref { tag = $1 }
+              $2 == ref "^{}" { peeled = $1 }
+              END { print (peeled ? peeled : tag) }
+            ' <<< "$refs"
+          }
+          if target=$(tag_commit); then
+            :
+          else
+            status=$?
+            if [[ "$status" != 2 ]]; then
+              exit "$status"
+            fi
+            if ! gh api --method POST --silent "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="$tag_ref" -f sha="$GITHUB_SHA"; then
+              echo "Tag creation did not complete. Checking the resulting tag."
+            fi
+            target=$(tag_commit)
+          fi
+          if [[ "$target" != "$GITHUB_SHA" ]]; then
+            echo "Release tag resolves to a different commit than the build." >&2
+            exit 1
+          fi
           gh release create "$tag" dist/*.whl dist/*.tar.gz dist/SHA256SUMS \
-            --target "$GITHUB_SHA" --prerelease --title "ScopeGuard $tag" \
+            --verify-tag --prerelease --title "ScopeGuard $tag" \
             --notes-file "$notes"
