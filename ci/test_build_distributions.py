@@ -1,13 +1,18 @@
 import io
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tarfile
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 from build_distributions import normalize_sdist
 
 
 EPOCH = 1796000000
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def fixture(source, names, mtime):
@@ -28,6 +33,46 @@ def fixture(source, names, mtime):
 
 
 class SourceArchiveTests(unittest.TestCase):
+    def test_default_build_does_not_package_working_directories(self):
+        with TemporaryDirectory() as directory:
+            checkout = Path(directory) / "source"
+            subprocess.run(
+                ["git", "clone", "--quiet", "--no-hardlinks", str(ROOT), str(checkout)],
+                check=True,
+                capture_output=True,
+            )
+            for name in ("pyproject.toml", "ci/build_distributions.py"):
+                shutil.copyfile(ROOT / name, checkout / name)
+            (checkout / "scopeguard-leftover").mkdir()
+            result = subprocess.run(
+                [sys.executable, "ci/build_distributions.py"],
+                cwd=checkout,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            (wheel,) = (checkout / "dist").glob("*.whl")
+            (sdist,) = (checkout / "dist").glob("*.tar.gz")
+            with ZipFile(wheel) as archive:
+                (name,) = (
+                    name
+                    for name in archive.namelist()
+                    if name.endswith("/top_level.txt")
+                )
+                self.assertEqual(
+                    archive.read(name).decode("utf-8").splitlines(), ["scopeguard"]
+                )
+            with tarfile.open(sdist, "r:gz") as archive:
+                (entry,) = (
+                    member
+                    for member in archive.getmembers()
+                    if member.name.endswith("/top_level.txt")
+                )
+                with archive.extractfile(entry) as source:
+                    self.assertEqual(
+                        source.read().decode("utf-8").splitlines(), ["scopeguard"]
+                    )
+
     def test_reproducible_order_metadata_and_contents(self):
         names = ["project/", "project/å.py", "project/PKG-INFO"]
         with TemporaryDirectory() as directory:

@@ -56,7 +56,9 @@ def build(root, outdir):
     ):
         raise ValueError("Git HEAD timestamp is outside the wheel and gzip range")
     outdir.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="scopeguard-build-", dir=outdir.parent) as temporary:
+    with TemporaryDirectory(
+        prefix=".build-distributions-", dir=outdir.parent
+    ) as temporary:
         staging = Path(temporary) / "dist"
         subprocess.run(
             [sys.executable, "-m", "build", "--no-isolation", "--outdir", str(staging)],
