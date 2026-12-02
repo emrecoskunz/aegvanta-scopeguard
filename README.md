@@ -16,7 +16,7 @@ For development, clone this repository and install from the repository root:
 python -m pip install .
 ```
 
-Download versioned distributions and SHA-256 checksums from [GitHub releases](https://github.com/emrecoskunz/aegvanta-scopeguard/releases).
+Download versioned distributions and SHA-256 checksums from [GitHub releases](https://github.com/emrecoskunz/aegvanta-scopeguard/releases). See the [changelog](CHANGELOG.md) for user-facing changes by version.
 
 ## Library example
 
