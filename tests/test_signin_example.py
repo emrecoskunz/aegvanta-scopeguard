@@ -1,3 +1,4 @@
+import csv
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,3 +31,23 @@ class SigninExampleTests(unittest.TestCase):
                 self.report.write_text(header)
                 with self.assertRaisesRegex(ValueError, "IPAddress"):
                     summarize(self.policy, self.report)
+
+    def test_rejects_malformed_or_incomplete_rows(self):
+        for row, error in (
+            ("192.0.2.1\n", ValueError),
+            ("192.0.2.1,Example,unexpected\n", ValueError),
+            ('192.0.2.1,"Unfinished\n192.0.2.10,Hidden row\n', csv.Error),
+        ):
+            with self.subTest(row=row):
+                self.report.write_text("IPAddress,AppDisplayName\n" + row, encoding="utf-8")
+                with self.assertRaises(error):
+                    summarize(self.policy, self.report)
+
+    def test_preserves_quoted_multiline_fields_and_blank_addresses(self):
+        self.report.write_text(
+            'AppDisplayName,IPAddress\n"One,\nTwo",192.0.2.1\n\n"",\n',
+            encoding="utf-8-sig",
+        )
+        self.assertEqual(
+            summarize(self.policy, self.report), {"explicit_allow": 1, "invalid_target": 1}
+        )

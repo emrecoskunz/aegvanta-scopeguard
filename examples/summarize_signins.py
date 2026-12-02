@@ -11,11 +11,20 @@ from scopeguard import ScopePolicy
 
 def summarize(policy_path: Path, report_path: Path) -> dict[str, int]:
     policy = ScopePolicy.from_json(policy_path.read_text(encoding="utf-8-sig"))
+    counts = Counter()
     with report_path.open(encoding="utf-8-sig", newline="") as source:
-        rows = csv.DictReader(source)
-        if not rows.fieldnames or rows.fieldnames.count("IPAddress") != 1:
+        rows = csv.reader(source, strict=True)
+        header = next(rows, [])
+        if header.count("IPAddress") != 1:
             raise ValueError("Expected one IPAddress column in the report")
-        return dict(Counter(policy.evaluate(row["IPAddress"]).reason for row in rows))
+        address_column = header.index("IPAddress")
+        for row in rows:
+            if not row:
+                continue
+            if len(row) != len(header):
+                raise ValueError("CSV row field count differs from the header")
+            counts[policy.evaluate(row[address_column]).reason] += 1
+    return dict(counts)
 
 
 if __name__ == "__main__":
