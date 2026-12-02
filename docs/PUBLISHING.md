@@ -2,6 +2,8 @@
 
 GitHub prereleases are built and tested before creating a new versioned release. Existing releases are not replaced. Check the GitHub Actions run and release assets before announcing a release.
 
+When updating the package version, add one `## X.Y.Z` section to [CHANGELOG.md](../CHANGELOG.md) that matches the version in `pyproject.toml`. Summarize the changes and their impact on upgrades. The GitHub workflow uses this section as the prerelease notes. A missing, empty or duplicate section stops release creation. Push the corrected changelog to trigger a new run with the current version.
+
 ## PyPI (manual, Trusted Publishing)
 
 The manual workflow `publish-pypi.yml` builds, tests, validates, and uploads distributions using short-lived OIDC credentials. It does not run automatically on push.

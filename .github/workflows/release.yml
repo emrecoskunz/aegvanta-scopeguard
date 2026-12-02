@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - pyproject.toml
+      - CHANGELOG.md
+      - ci/release_notes.py
       - .github/workflows/release.yml
   workflow_dispatch:
 permissions:
@@ -60,6 +62,8 @@ jobs:
             echo "Release exists; refusing to replace assets."
             exit 0
           fi
+          notes="$RUNNER_TEMP/scopeguard-release.md"
+          python ci/release_notes.py "$version" > "$notes"
           gh release create "$tag" dist/*.whl dist/*.tar.gz dist/SHA256SUMS \
             --target "$GITHUB_SHA" --prerelease --title "ScopeGuard $tag" \
-            --notes "Independent offline scope-policy prototype. Includes source and wheel distributions with SHA-256 checksums. Not a production authorization or enforcement boundary. See README for limitations."
+            --notes-file "$notes"
