@@ -1,0 +1,6 @@
+include docs/signin-report.md
+include examples/__init__.py
+include examples/policy.json
+include examples/policy.schema.json
+include examples/signin.csv
+include examples/summarize_signins.py

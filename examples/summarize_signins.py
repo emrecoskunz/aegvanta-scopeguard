@@ -10,7 +10,8 @@ from scopeguard import ScopePolicy
 
 
 def summarize(policy_path: Path, report_path: Path) -> dict[str, int]:
-    policy = ScopePolicy.from_json(policy_path.read_text(encoding="utf-8-sig"))
+    # Let the shared policy parser handle the optional UTF-8 signature once.
+    policy = ScopePolicy.from_json(policy_path.read_text(encoding="utf-8"))
     counts = Counter()
     with report_path.open(encoding="utf-8-sig", newline="") as source:
         rows = csv.reader(source, strict=True)

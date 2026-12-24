@@ -60,7 +60,13 @@ python -m scopeguard --policy policy.json 192.0.2.1
 
 The CLI prints a JSON decision and exits with code 0 (allowed), 1 (denied or invalid target), or 2 (invalid/missing policy or invalid CLI usage). Example addresses are reserved for documentation. Policies accept only allow and deny arrays of explicit CIDR strings; duplicate keys, invalid CIDRs and unsupported target forms are rejected.
 
-For a batch example, [summarize IP policy outcomes in an exported sign-in CSV](docs/signin-report.md). The example works offline and prints counts.
+## Try the offline sign-in example
+
+From the root of the [source tree](https://github.com/emrecoskunz/aegvanta-scopeguard), summarize five synthetic events without installing anything beyond Python. The [sign-in guide](docs/signin-report.md) explains the counts and how to use an existing export.
+
+```sh
+python -m examples.summarize_signins examples/policy.json examples/signin.csv
+```
 
 ## Limits
 

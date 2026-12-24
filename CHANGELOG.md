@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Treat repeated UTF-8 byte-order marks in the sign-in example's policy file as an error, matching the library and CLI.
+- Include the example policy, schema, sign-in script, synthetic CSV and guide in the source distribution so the bundled tests run after extraction.
 - Reject malformed sign-in CSV rows with an error instead of returning partial counts.
 - Verify the build tools against their recorded wheel hashes in CI. A rebuild from the same Git commit and build environment produces reproducible wheel and source archive bytes.
 
