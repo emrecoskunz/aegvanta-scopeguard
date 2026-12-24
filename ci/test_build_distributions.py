@@ -33,7 +33,7 @@ def fixture(source, names, mtime):
 
 
 class SourceArchiveTests(unittest.TestCase):
-    def test_default_build_does_not_package_working_directories(self):
+    def test_build_includes_offline_examples_but_not_local_exports(self):
         with TemporaryDirectory() as directory:
             checkout = Path(directory) / "source"
             subprocess.run(
@@ -41,9 +41,10 @@ class SourceArchiveTests(unittest.TestCase):
                 check=True,
                 capture_output=True,
             )
-            for name in ("pyproject.toml", "ci/build_distributions.py"):
+            for name in ("pyproject.toml", "ci/build_distributions.py", "MANIFEST.in"):
                 shutil.copyfile(ROOT / name, checkout / name)
             (checkout / "scopeguard-leftover").mkdir()
+            (checkout / "examples" / "local-export.csv").write_text("IPAddress\n")
             result = subprocess.run(
                 [sys.executable, "ci/build_distributions.py"],
                 cwd=checkout,
@@ -63,6 +64,22 @@ class SourceArchiveTests(unittest.TestCase):
                     archive.read(name).decode("utf-8").splitlines(), ["scopeguard"]
                 )
             with tarfile.open(sdist, "r:gz") as archive:
+                files = {
+                    member.name.split("/", 1)[-1]
+                    for member in archive.getmembers()
+                    if member.isfile()
+                }
+                self.assertIn("docs/signin-report.md", files)
+                self.assertEqual(
+                    {name for name in files if name.startswith("examples/")},
+                    {
+                        "examples/__init__.py",
+                        "examples/policy.json",
+                        "examples/policy.schema.json",
+                        "examples/signin.csv",
+                        "examples/summarize_signins.py",
+                    },
+                )
                 (entry,) = (
                     member
                     for member in archive.getmembers()
